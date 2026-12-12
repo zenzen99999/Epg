@@ -1,0 +1,19 @@
+name: Guide TV
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fusion:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 fusion_epg.py
+      - name: Publier le guide
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view epg >/dev/null 2>&1 || gh release create epg --title "Guide TV" --notes "Mis à jour chaque jour"
+          gh release upload epg epg.xml.gz --clobber
